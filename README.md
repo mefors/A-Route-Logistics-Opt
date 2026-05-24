@@ -33,7 +33,7 @@ Sistemimiz birbirini besleyen 4 ana modülden oluşmaktadır. 10 dakikalık çal
 
 ## Jüri İçin Mimari Kararlar ve Savunma Notları (TTR Varsayımları)
 
-Takımımız, şartnameyi optimize etmek adına aşağıdaki mühendislik kararlarını almıştır:
+Takımımız, şartnameyi optimize etmek adına aşağıdaki kararları almıştır:
 
 1. **Boş Kiralık Araç Maliyet Yaklaşımı:** Sözleşmeli kiralık araçların rotada talep olmadığı durumlarda (Taşınan = 0) sefere çıkmadığı varsayılmıştır. Bu nedenle faturaya sadece Sunk Cost (Sabit Günlük Kira) yansıtılmış, yakılmayan mazotun (KM Maliyeti) faturası eklenmemiştir. Araçlar Excel'de şeffafça gösterilmektedir.
 2. **Pazar Günü P88 SLA Güvencesi:** Geçmiş verilerde Pazar günleri veri gözlem sayısı düşük ve volatilite yüksek olduğundan, modelimiz bu günlerde kısıt ihlalini (Ceza Puanını) önlemek adına matematiksel olarak P88 güven aralığına denk gelen dinamik bir risk tamponu oluşturmuştur.
