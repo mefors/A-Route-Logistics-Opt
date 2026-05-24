@@ -26,12 +26,12 @@ Sistemimiz birbirini besleyen 4 ana modülden oluşmaktadır. 10 dakikalık çal
 * **Adil Rekabet & Sunk Cost:** Kiralık araçların sabit maliyetleri batık maliyet kabul edilir. Ancak atama yapılırken Kiralık Aracın *sadece KM maliyeti* ile Spot Aracın *Toplam Maliyeti* yarıştırılır.
 * **Matheuristic Bin-Packing:** Kısmi yüklerde spot araç atanırken yerel optimuma (local optimum) takılmamak için `itertools` ile araç kombinasyonları (Örn: 2 Kamyonet vs 1 Hafif Kamyon) mutlak maliyet minimizasyonu için taranır.
 
-### 4. Jüri Otomasyon Kalkanı (`4_validate_submission.py`)
+### 4. Jüri Otomasyon Doğrulaması (`4_validate_submission.py`)
 * Üretilen Excel dosyalarını teslimat formatına, kapasite kısıtlarına ve SLA gereksinimlerine karşı saniyeler içinde denetleyen iç güvenlik modülümüzdür.
 
 ---
 
-## 🧠 Jüri İçin Mimari Kararlar ve Savunma Notları (TTR Varsayımları)
+## Jüri İçin Mimari Kararlar ve Savunma Notları (TTR Varsayımları)
 
 Takımımız, şartnameyi optimize etmek adına aşağıdaki mühendislik kararlarını almıştır:
 
