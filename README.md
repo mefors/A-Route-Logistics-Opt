@@ -3,6 +3,16 @@
 
 Bu proje, TEKNOFEST 2026 Yapay Zeka Destekli Lojistik Ana Hat Optimizasyonu Yarışması kapsamında **Takım A Route** tarafından geliştirilen karar destek ve optimizasyon sistemidir. Proje, teslimat sürekliliğini (SLA) %100 garanti altına alırken operasyonel maliyetleri matematiksel minimuma indirmeyi hedefler.
 
+## Optimizasyon Sonucu (Yarışma Teslim Çıktısı)
+Yönerge gereklilikleri doğrultusunda sistemimizin `11-17 Mayıs 2026` test haftası için hesapladığı ve doğrulama modülünden (`4_validate_submission.py`) geçen toplam operasyonel maliyet aşağıdadır:
+
+* **Toplam Operasyonel Maliyet:** `11.283.675,58 TL`
+* **SLA (Hizmet Seviyesi) İhlali:** `Yok (Tüm talepler %100 karşılandı)`
+* **Kapasite İhlali:** `Yok`
+* **Teslim Edilen Çıktılar:** `11_17_Mayis_Talep_Tahmini.xlsx` ve `11_17_Mayis_Arac_Planlamasi.xlsx` dosyaları repository içerisinde yer almaktadır.
+
+---
+
 ## 👥 Takım Üyeleri
 * **Mert Öngüç** - Yıldız Teknik Üniversitesi / Kontrol ve Otomasyon Mühendisliği (Sistem Mimarisi & Optimizasyon)
 * **Şerife Ören** - Yıldız Teknik Üniversitesi / Endüstri Mühendisliği (Veri Bilimi & Yöneylem Araştırması)
