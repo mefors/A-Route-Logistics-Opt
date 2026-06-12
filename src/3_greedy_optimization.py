@@ -23,7 +23,7 @@ try:
     kiralik_df = pd.read_excel(os.path.join(DATA_DIR, "kiralik.xlsx"))
     arac_bilgi_df = pd.read_excel(os.path.join(DATA_DIR, "maliyet.xlsx"))
 
-    talep_df.rename(columns={'Çıkış Transfer Merkezi': 'Cikis', 'Varış Transfer Merkezi': 'Varis', 'Tahmini_Desi': 'Desi'}, inplace=True)
+    talep_df.rename(columns={'Çıkış TM': 'Cikis', 'Varış TM': 'Varis', 'Tahmin Edilen Desi': 'Desi'}, inplace=True)
     kiralik_df.rename(columns={'Çıkış Transfer Merkezi': 'Cikis', 'Varış Transfer Merkezi': 'Varis', 'Araç Türü': 'Tur', 'Araç sayısı': 'Adet'}, inplace=True)
     koordinatlar_df.rename(columns={'Transfer Merkezi': 'Transfer_Merkezi'}, inplace=True)
     
@@ -34,7 +34,6 @@ try:
     koordinatlar_df['Transfer_Merkezi'] = koordinatlar_df['Transfer_Merkezi'].astype(str).str.strip()
     
     coords = {str(row.Transfer_Merkezi): (float(row.Enlem), float(row.Boylam)) for row in koordinatlar_df.itertuples(index=False)}
-    coords['Kocaeli'] = (40.7654, 29.9408)
     
     kiralik_dict = {}
     for row in kiralik_df.itertuples(index=False):
@@ -60,7 +59,7 @@ try:
     planlama_listesi = []
     toplam_maliyet = 0.0
 
-    print("Araç atamaları yapılıyor")
+    print("Araç atamaları")
     
     for row in talep_df.itertuples(index=False):
         cikis, varis, tarih, kalan_desi = str(row.Cikis), str(row.Varis), row.Tarih, float(row.Desi)
@@ -75,10 +74,6 @@ try:
             raise Exception(f"HATA: {cikis} veya {varis} koordinatı eksik.")
 
         if kalan_desi <= 0 and not has_kiralik:
-            planlama_listesi.append({
-                'Tarih': tarih, 'Çıkış Transfer Merkezi': cikis, 'Varış Transfer Merkezi': varis,
-                'Araç Türü': '-', 'Mülkiyet': '-', 'Araç Sayısı': 0, 'Taşınan Desi': 0.0, 'Maliyet (TL)': 0.0
-            })
             continue
 
         # 3.1 Kiralık Araç Ataması
@@ -88,16 +83,16 @@ try:
                 for _ in range(kiralik['adet']):
                     tasinan = min(kalan_desi, v_info['kapasite']) if kalan_desi > 0 else 0
                     
-                    # Boş araca KM maliyeti kesilmez! Yalnızca Sabit Kira.
-                    if tasinan > 0:
-                        maliyet_bu_arac = v_info['kiralik_sabit'] + (v_info['kiralik_km'] * mesafe)
-                    else:
-                        maliyet_bu_arac = v_info['kiralik_sabit']
+                    
+                    maliyet_bu_arac = v_info['kiralik_sabit'] + (v_info['kiralik_km'] * mesafe)
                     
                     planlama_listesi.append({
-                        'Tarih': tarih, 'Çıkış Transfer Merkezi': cikis, 'Varış Transfer Merkezi': varis,
-                        'Araç Türü': kiralik['tur'], 'Mülkiyet': 'Kiralık', 'Araç Sayısı': 1,
-                        'Taşınan Desi': round(tasinan, 2), 'Maliyet (TL)': round(maliyet_bu_arac, 2)
+                        'Tarih': tarih, 
+                        'Araç Tipi': f"Kiralık {kiralik['tur']}",
+                        'Çıkış TM': cikis, 
+                        'Varış TM': varis,
+                        'Atanan Desi': round(tasinan, 2), 
+                        'Maliyet': round(maliyet_bu_arac, 2)
                     })
                     toplam_maliyet += maliyet_bu_arac
                     kalan_desi = max(0, kalan_desi - tasinan)
@@ -123,13 +118,18 @@ try:
 
             for v_name in best_combo:
                 v_info = arac_bilgisi[v_name]
-                cost = v_info['spot_sabit'] + v_info['spot_km'] * mesafe
                 tasinan = min(kalan_desi, v_info['kapasite'])
                 
+                
+                # else branch'i iptal.
+                cost = v_info['spot_sabit'] + v_info['spot_km'] * mesafe
                 planlama_listesi.append({
-                    'Tarih': tarih, 'Çıkış Transfer Merkezi': cikis, 'Varış Transfer Merkezi': varis,
-                    'Araç Türü': v_name, 'Mülkiyet': 'Spot', 'Araç Sayısı': 1,
-                    'Taşınan Desi': round(tasinan, 2), 'Maliyet (TL)': round(cost, 2)
+                    'Tarih': tarih, 
+                    'Araç Tipi': f"Spot {v_name}",
+                    'Çıkış TM': cikis, 
+                    'Varış TM': varis,
+                    'Atanan Desi': round(tasinan, 2), 
+                    'Maliyet': round(cost, 2)
                 })
                 toplam_maliyet += cost
                 kalan_desi = max(0, kalan_desi - tasinan)
@@ -140,7 +140,7 @@ try:
 
     print("-" * 50)
     maliyet_str = f"{toplam_maliyet:,.2f} TL".replace(",", "X").replace(".", ",").replace("X", ".")
-    print(f"TOPLAM MALİYET: {maliyet_str}")
+    print(f"TESLİM MALİYETİ: {maliyet_str}")
     print("-" * 50)
 
 except Exception as e:
