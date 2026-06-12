@@ -42,15 +42,20 @@ try:
         robust_preds = np.round(robust_preds, 2)
         test_df.loc[mask, 'Tahmini_Desi'] = robust_preds
         
-        # lag1'e ham 'preds'
         next_date = current_date + pd.Timedelta(days=1)
         if next_date in test_dates:
             route_preds = dict(zip(test_df.loc[mask, 'Rota'], preds))
             next_mask = test_df['Tarih'] == next_date
             test_df.loc[next_mask, 'desi_lag1'] = test_df.loc[next_mask, 'Rota'].map(route_preds)
     
-    final_output = test_df[['Çıkış Transfer Merkezi', 'Varış Transfer Merkezi', 'Tarih', 'Tahmini_Desi']].copy()
+    final_output = test_df[['Tarih', 'Çıkış Transfer Merkezi', 'Varış Transfer Merkezi', 'Tahmini_Desi']].copy()
     final_output['Tarih'] = final_output['Tarih'].dt.strftime('%Y-%m-%d')
+    
+    final_output.rename(columns={
+        'Çıkış Transfer Merkezi': 'Çıkış TM',
+        'Varış Transfer Merkezi': 'Varış TM',
+        'Tahmini_Desi': 'Tahmin Edilen Desi'
+    }, inplace=True)
     
     excel_yolu = os.path.join(OUTPUT_DIR, "11_17_Mayis_Talep_Tahmini.xlsx")
     final_output.to_excel(excel_yolu, index=False)
