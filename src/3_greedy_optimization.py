@@ -83,7 +83,6 @@ try:
                 for _ in range(kiralik['adet']):
                     tasinan = min(kalan_desi, v_info['kapasite']) if kalan_desi > 0 else 0
                     
-                    
                     maliyet_bu_arac = v_info['kiralik_sabit'] + (v_info['kiralik_km'] * mesafe)
                     
                     planlama_listesi.append({
@@ -120,19 +119,23 @@ try:
                 v_info = arac_bilgisi[v_name]
                 tasinan = min(kalan_desi, v_info['kapasite'])
                 
-                
-                # else branch'i iptal.
-                cost = v_info['spot_sabit'] + v_info['spot_km'] * mesafe
-                planlama_listesi.append({
-                    'Tarih': tarih, 
-                    'Araç Tipi': f"Spot {v_name}",
-                    'Çıkış TM': cikis, 
-                    'Varış TM': varis,
-                    'Atanan Desi': round(tasinan, 2), 
-                    'Maliyet': round(cost, 2)
-                })
-                toplam_maliyet += cost
-                kalan_desi = max(0, kalan_desi - tasinan)
+                # %10 kuralı
+                if tasinan >= (v_info['kapasite'] * 0.10):
+                    cost = v_info['spot_sabit'] + v_info['spot_km'] * mesafe
+                    planlama_listesi.append({
+                        'Tarih': tarih, 
+                        'Araç Tipi': f"Spot {v_name}",
+                        'Çıkış TM': cikis, 
+                        'Varış TM': varis,
+                        'Atanan Desi': round(tasinan, 2), 
+                        'Maliyet': round(cost, 2)
+                    })
+                    toplam_maliyet += cost
+                    kalan_desi = max(0, kalan_desi - tasinan)
+                else:
+                    # yük %10'u dolduramıyor, Jüri kararı gereği depoda bırakıyoruz
+                    kalan_desi = 0 
+                    break
 
     planlama_df = pd.DataFrame(planlama_listesi)
     excel_yolu = os.path.join(OUTPUT_DIR, "11_17_Mayis_Arac_Planlamasi.xlsx")
@@ -140,7 +143,7 @@ try:
 
     print("-" * 50)
     maliyet_str = f"{toplam_maliyet:,.2f} TL".replace(",", "X").replace(".", ",").replace("X", ".")
-    print(f"TESLİM MALİYETİ: {maliyet_str}")
+    print(f"MALİYET: {maliyet_str}")
     print("-" * 50)
 
 except Exception as e:
