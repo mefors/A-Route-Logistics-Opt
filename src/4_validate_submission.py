@@ -20,7 +20,7 @@ try:
 
     kapasiteler = {str(row['Araç Adı']).strip(): float(row['Kapasite (desi)']) for _, row in arac_bilgi_df.iterrows()}
     kapasite_ihlali = False
-    spot_yuzde_10_uyarisi = False
+    spot_yuzde_10_ihlali = False
     
     for _, row in planlama_df.iterrows():
         arac_turu = str(row['Araç Tipi']).replace('Kiralık ', '').replace('Spot ', '').strip()
@@ -32,25 +32,26 @@ try:
             print(f"HATA: Kapasite İhlali! {arac_turu} {arac_kapasitesi} alabilir, {tasinan} atanmış.")
             
         if 'Spot' in str(row['Araç Tipi']) and tasinan > 0 and tasinan < (arac_kapasitesi * 0.10):
-            spot_yuzde_10_uyarisi = True
+            spot_yuzde_10_ihlali = True
+            print(f"HATA: Spot Araç %10 Kuralı İhlali! {arac_turu} en az {arac_kapasitesi * 0.10} taşımalı, {tasinan} taşıyor.")
             
     assert not kapasite_ihlali, "HATA: kapasite ihlali tespit edildi!"
-    print("✅ Tüm atamalarda Kapasite Limitlerine uyuldu.")
+    assert not spot_yuzde_10_ihlali, "HATA:  katı spot araç %10 doluluk ihlali tespit edildi!"
+    print("✅ Tüm atamalarda Kapasite Limitlerine ve %10 Doluluk kuralına UYULDU.")
 
-    if spot_yuzde_10_uyarisi:
-        print("⚠️ BİLGİ: Bazı spot araçlar %10 doluluk altında yola çıktı (SLA'yı %100 sağlamak için atama yapıldı).")
-
-    # SLA İhlali Kontrolü
+    # SLA İhlali Kontrolü (sadece bilgilendirme)
     agg_plan = planlama_df.groupby(['Tarih', 'Çıkış TM', 'Varış TM'])['Atanan Desi'].sum().reset_index()
     merged = pd.merge(tahmin_df, agg_plan, on=['Tarih', 'Çıkış TM', 'Varış TM'], how='left')
     merged['Eksik'] = merged['Tahmin Edilen Desi'] - merged['Atanan Desi'].fillna(0)
     
-    sla_ihlalleri = merged[merged['Eksik'] > 0.1] # Sadece float küsüratlarına izin var
-    assert len(sla_ihlalleri) == 0, f"HATA: {len(sla_ihlalleri)} adet rotada SLA ihlali var!"
-    print("✅ SLA İhlali Yok (Tüm talepler %100 oranında araçlara yüklendi).")
+    toplam_eksik = merged['Eksik'][merged['Eksik'] > 0.1].sum()
+    if toplam_eksik > 0:
+         print(f"⚠️ BİLGİ: Jüri kuralı gereği %10 kısıtına takılan toplam {toplam_eksik:,.2f} desi yük transfer merkezlerinde bırakıldı (SLA ihmal edildi).")
+    else:
+         print("✅ SLA İhlali Yok (Tüm talepler %100 oranında araçlara yüklendi).")
 
     print("-" * 50)
-    print("TESLİMATA HAZIR!")
+    print("Tamamlandı")
     print("-" * 50)
 
 except Exception as e:
