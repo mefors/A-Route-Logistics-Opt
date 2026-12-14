@@ -14,8 +14,7 @@ Yönerge gereklilikleri doğrultusunda sistemimizin `11-17 Mayıs 2026` test haf
 ---
 
 ## 👥 Takım Üyeleri
-* **Mert Öngüç** - Yıldız Teknik Üniversitesi / Kontrol ve Otomasyon Mühendisliği (Sistem Mimarisi & Optimizasyon)
-* **Şerife Ören** - Yıldız Teknik Üniversitesi / Endüstri Mühendisliği (Veri Bilimi & Yöneylem Araştırması)
+* **Mert Öngüç** - Yıldız Teknik Üniversitesi / Kontrol ve Otomasyon Mühendisliği
 
 ---
 
